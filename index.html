@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart School DZ</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#f2f6ff;color:#17233b}
+header{background:#183b72;color:white;padding:24px 16px;text-align:center}
+main{max-width:760px;margin:22px auto;padding:16px}
+.card{background:white;padding:20px;border-radius:16px;box-shadow:0 4px 18px #193b7218;margin-bottom:16px}
+label{display:block;margin:12px 0 6px}select,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #ccd5e4;width:100%}
+button{background:#1765c1;color:white;border:0;cursor:pointer;margin-top:12px}
+.option{display:block;padding:12px;border:1px solid #d7dfeb;border-radius:10px;margin:9px 0;cursor:pointer}
+.small{color:#64748b;font-size:14px}.hidden{display:none}.score{font-size:30px;font-weight:bold;color:#1765c1}
+</style>
+</head>
+<body>
+<header><h1>Smart School DZ</h1><p>منصتك للاختبارات المدرسية</p></header>
+<main>
+<section class="card" id="setup">
+<h2>ابدأ اختبارك</h2>
+<label>المستوى</label><select id="level"><option>ابتدائي</option><option>متوسط</option><option>ثانوي</option></select>
+<label>السنة الدراسية</label><select id="year"><option>الأولى</option><option>الثانية</option><option>الثالثة</option><option>الرابعة</option><option>الخامسة</option></select>
+<label>المادة</label><select id="subject"><option>رياضيات</option><option>لغة عربية</option><option>علوم</option><option>تاريخ وجغرافيا</option><option>فرنسية</option><option>إنجليزية</option></select>
+<label>مدة الاختبار</label><select id="duration"><option value="60">دقيقة واحدة (تجربة)</option><option value="300">5 دقائق</option><option value="600">10 دقائق</option></select>
+<button onclick="startQuiz()">ابدأ الاختبار</button>
+<p class="small">هذه نسخة تجريبية بأسئلة عامة، ويمكن إضافة أسئلة المنهاج الجزائري لكل سنة ومادة لاحقًا.</p>
+</section>
+<section class="card hidden" id="quiz">
+<div style="display:flex;justify-content:space-between"><b id="progress"></b><b id="timer"></b></div>
+<h2 id="question"></h2><div id="answers"></div>
+<button onclick="nextQuestion()" id="next">السؤال التالي</button>
+</section>
+<section class="card hidden" id="result">
+<h2>نتيجتك</h2><div class="score" id="score"></div><p id="feedback"></p><div id="review"></div>
+<button onclick="location.reload()">اختبار جديد</button>
+</section>
+</main>
+<script>
+const qs=[
+{q:"كم يساوي 7 × 8؟",a:["54","56","64","48"],c:1},
+{q:"ما الكوكب الذي نعيش عليه؟",a:["المريخ","الزهرة","الأرض","زحل"],c:2},
+{q:"ما نوع كلمة «يكتب»؟",a:["اسم","فعل","حرف","صفة"],c:1},
+{q:"كم عدد أضلاع المثلث؟",a:["ثلاثة","أربعة","خمسة","ستة"],c:0},
+{q:"ما عاصمة الجزائر؟",a:["وهران","قسنطينة","الجزائر","باتنة"],c:2}
+];
+let i=0,answers=[],remaining=60,interval;
+function startQuiz(){remaining=+document.getElementById('duration').value;document.getElementById('setup').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');showQ();tick();interval=setInterval(tick,1000)}
+function tick(){document.getElementById('timer').textContent="الوقت: "+remaining+" ث";if(remaining<=0){finish();return}remaining--}
+function showQ(){document.getElementById('progress').textContent=`السؤال ${i+1} من ${qs.length}`;document.getElementById('question').textContent=qs[i].q;document.getElementById('answers').innerHTML=qs[i].a.map((x,j)=>`<label class="option"><input type="radio" name="ans" value="${j}" ${answers[i]===j?'checked':''}> ${x}</label>`).join('');document.getElementById('next').textContent=i===qs.length-1?'إنهاء الاختبار':'السؤال التالي'}
+function nextQuestion(){let v=document.querySelector('input[name="ans"]:checked');answers[i]=v?+v.value:null;if(i<qs.length-1){i++;showQ()}else finish()}
+function finish(){clearInterval(interval);let v=document.querySelector('input[name="ans"]:checked');if(v)answers[i]=+v.value;let correct=qs.reduce((n,q,j)=>n+(answers[j]===q.c),0);document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('score').textContent=(correct*20/qs.length).toFixed(1)+" / 20";document.getElementById('feedback').textContent=`أجبت إجابة صحيحة عن ${correct} من ${qs.length} أسئلة.`;document.getElementById('review').innerHTML=qs.map((q,j)=>`<p>${j+1}. ${q.q}<br><span style="color:${answers[j]===q.c?'green':'#c33'}">الإجابة الصحيحة: ${q.a[q.c]}</span></p>`).join('')}
+</script>
+</body></html>
