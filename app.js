@@ -26,3 +26,35 @@ function correctQuiz(id){
 document.getElementById('level').addEventListener('change',render);
 document.getElementById('subject').addEventListener('change',render);
 init();
+
+const quizList = document.getElementById('quiz-list');
+
+async function loadQuizzes() {
+  try {
+    const response = await fetch('./data/questions.json');
+
+    if (!response.ok) {
+      throw new Error('تعذر تحميل الأسئلة');
+    }
+
+    const questions = await response.json();
+
+    quizList.innerHTML = '';
+
+    questions.forEach((quiz, index) => {
+      const item = document.createElement('div');
+
+      item.className = 'quiz-item';
+      item.textContent = quiz.title || `اختبار ${index + 1}`;
+
+      quizList.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error('خطأ في تحميل الاختبارات:', error);
+  }
+}
+
+if (quizList) {
+  loadQuizzes();
+}
